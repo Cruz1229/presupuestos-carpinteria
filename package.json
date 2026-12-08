@@ -20,6 +20,7 @@
     "db:seed": "pnpm --filter @presupuestos/backend db:seed",
     "db:seed:dev": "pnpm --filter @presupuestos/backend db:seed:dev",
     "db:test": "pnpm --filter @presupuestos/backend db:test",
-    "test:backend": "pnpm --filter @presupuestos/backend test"
+    "test:backend": "pnpm --filter @presupuestos/backend test",
+    "db:generate:auth": "pnpm --filter @presupuestos/backend db:generate:auth"
   }
 }
