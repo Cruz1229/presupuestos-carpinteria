@@ -47,4 +47,28 @@ La prueba verifica PostgreSQL directamente, la API y la comunicación mediante e
 
 Comandos manuales: `pnpm install`, `pnpm build`, `pnpm check`, `pnpm dev`, `pnpm dev:frontend`, `pnpm dev:backend`. Consulta SQL de diagnóstico: `database/bootstrap/verify.sql`.
 
-No hay tablas comerciales ni migraciones ejecutadas. La separación de roles de migración, RLS y módulos funcionales se implementará posteriormente. La instalación, el lockfile y la ejecución de los scripts en Windows siguen pendientes de validación.
+## Fase 02 — base de datos (candidata, pendiente de validación)
+
+Después de revisar esta rama y preparar Fase 01, ejecutar en PowerShell:
+
+```powershell
+.\scripts\setup-local.ps1
+.\scripts\setup-migrations.ps1
+pnpm db:generate:initial
+pnpm db:check
+# Revisar y versionar SQL, journal, snapshots y pnpm-lock.yaml antes de aplicar.
+pnpm db:migrate
+pnpm db:status
+pnpm db:seed
+# Solo base local vacía destinada a datos ficticios:
+pnpm db:seed:dev
+pnpm db:test
+```
+
+`db:generate:initial` se ejecuta una sola vez; para cambios posteriores usar `db:generate` y revisar el SQL. El wrapper `scripts/database.ps1 -Action status` admite las mismas acciones. No utilizar drizzle-kit push. Si existen esquemas o credenciales parciales, detener y revisar; no se eliminan ni se reinician contraseñas. El migrador tiene CREATE en la base local y es propietario de sus tablas, no es superusuario ni BYPASSRLS. No cargar .env.migration en el proceso de aplicación.
+
+La base candidata implementa iam, tenancy y audit: UUID globales y claves compuestas privadas, fechas UTC, actualización/versión por trigger, estados de archivado/revocación, catálogo de acciones y plantillas sin concesiones implícitas. Las reglas de rol e individuales comparten permission_rule. El rol runtime solo consulta proyecciones básicas y reglas propias en contexto; no puede escribir ni consultar identidad global, sesiones, invitaciones o auditoría. La autenticación, resolución de sesión, permisos por acción/campo/registro, escrituras controladas, auditoría automática y administración de plataforma se completarán en las fases 03/04. El contexto GUC es una barrera para consultas de la aplicación confiable, no protege de SQL arbitrario bajo la misma credencial. No exponer withTenant ni aceptar el actor desde el cliente. No se han habilitado endpoints privados.
+
+La precisión económica/dimensional se prepara con numeric exacto por cadena y mm; los límites y escalas definitivos corresponden a la fase de cálculo. No se incluyen tablas de módulos posteriores. Las pruebas requieren PostgreSQL local y fixtures sintéticos, y no deben correr sobre datos reales. El seed estructural es repetible; el ficticio se niega si existen empresas. Los roles de prueba no son una matriz efectiva de autorización.
+
+**Pendiente:** instalación y lockfile, compilación, generación de migraciones y metadatos, ejecución y pruebas en Windows/PostgreSQL. La rama no está validada ni lista para producción. Revisión humana del diff y de la seguridad antes de integrar.

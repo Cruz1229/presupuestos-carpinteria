@@ -44,7 +44,7 @@ async function connect() {
 async function main() {
   if (action === 'generate') {
     const existing = await readdir(dir);
-    if (existing.some(name => name !== '.gitkeep')) throw new Error('Migration directory not empty; do not regenerate baseline');
+    if (existing.some(name => !['.gitkeep','README.md'].includes(name))) throw new Error('Migration directory not empty; do not regenerate baseline');
     kit('generate','--name=identity_base');
     const first = await readJournal();
     if (first.entries.length !== 1 || first.entries[0].tag !== '0000_identity_base') throw new Error('Unexpected initial migration');
