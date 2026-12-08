@@ -8,6 +8,7 @@ import dotenv from 'dotenv';
 const dir = resolve('../../database/migrations');
 const journal = resolve(dir, 'meta/_journal.json');
 const security = resolve('../../database/bootstrap/identity-security.sql');
+const authSecurity = resolve('../../database/bootstrap/auth-security.sql');
 const kit = (...args) => {
   // Invoke the JS entry directly rather than shell interpolation on Windows.
   const r = spawnSync(process.execPath, ['node_modules/drizzle-kit/bin.cjs', ...args], { stdio: 'inherit' });
@@ -16,8 +17,14 @@ const kit = (...args) => {
 const readJournal = async () => JSON.parse(await readFile(journal, 'utf8'));
 const hash = s => createHash('sha256').update(s).digest('hex');
 const action = process.argv[2];
+function requireAuthPair(j) {
+  if (j.entries.length >= 3 && (j.entries[2]?.tag !== '0002_auth_persistence' || j.entries[3]?.tag !== '0003_auth_security')) {
+    throw new Error('Incomplete authentication migration; review before applying');
+  }
+}
 async function verifyHistory(client) {
   const j = await readJournal();
+  requireAuthPair(j);
   if (j.entries.length < 2 || j.entries[1].tag !== '0001_identity_security') throw new Error('Initial security migration missing');
   const found = await client.query("select to_regclass('drizzle.__drizzle_migrations') as name");
   const applied = found.rows[0].name ? (await client.query('select hash, created_at from drizzle.__drizzle_migrations order by created_at')).rows : [];
@@ -45,18 +52,32 @@ async function main() {
   if (action === 'generate') {
     const existing = await readdir(dir);
     if (existing.some(name => !['.gitkeep','README.md'].includes(name))) throw new Error('Migration directory not empty; do not regenerate baseline');
-    kit('generate','--name=identity_base');
+    kit('generate','--config=drizzle.baseline.config.ts','--name=identity_base');
     const first = await readJournal();
     if (first.entries.length !== 1 || first.entries[0].tag !== '0000_identity_base') throw new Error('Unexpected initial migration');
-    kit('generate','--custom','--name=identity_security');
+    kit('generate','--config=drizzle.baseline.config.ts','--custom','--name=identity_security');
     const second = await readJournal();
     if (second.entries.length !== 2 || second.entries[1].tag !== '0001_identity_security') throw new Error('Unexpected custom migration');
     await writeFile(resolve(dir, second.entries[1].tag+'.sql'), await readFile(security));
     kit('check');
     console.log('Review and commit SQL and meta before applying. No database was changed.');
+  } else if (action === 'auth') {
+    const j = await readJournal();
+    if (j.entries.length !== 2 || j.entries[0]?.tag !== '0000_identity_base' || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Expected original baseline; do not regenerate existing migrations');
+    kit('generate','--name=auth_persistence');
+    const third = await readJournal();
+    if (third.entries.length !== 3 || third.entries[2].tag !== '0002_auth_persistence') throw new Error('Unexpected authentication schema migration');
+    kit('generate','--custom','--name=auth_security');
+    const fourth = await readJournal();
+    requireAuthPair(fourth);
+    if (fourth.entries.length !== 4) throw new Error('Unexpected authentication migration count');
+    await writeFile(resolve(dir,'0003_auth_security.sql'),await readFile(authSecurity));
+    kit('check');
+    console.log('Review and commit generated SQL and metadata before applying. No database was changed.');
   } else if (action === 'next') {
     const j = await readJournal();
-    if (j.entries[1]?.tag !== '0001_identity_security') throw new Error('Baseline incomplete');
+    requireAuthPair(j);
+    if (j.entries.length < 4 || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Authentication baseline incomplete; run db:generate:auth first');
     kit('generate');
   } else if (action === 'status' || action === 'migrate') {
     const client = await connect();
