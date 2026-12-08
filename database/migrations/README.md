@@ -6,3 +6,7 @@ Ejecutar desde la raíz `pnpm db:generate:initial` únicamente en una copia limp
 
 Los comandos status/migrate verifican orden y SHA-256 de las migraciones aplicadas y usan un bloqueo asesor en la conexión migradora. Nunca editar una migración aplicada; crear otra. Mantener LF.
 
+
+## Incremento 04.2 (candidato)
+
+La línea base original se genera con drizzle.baseline.config.ts. Después, con los dos primeros registros del journal intactos, ejecutar `pnpm db:generate:auth` para producir 0002_auth_persistence y 0003_auth_security. Si la línea base ya existe, omitir db:generate:initial. No editar snapshots ni regenerar migraciones aplicadas; detener ante cualquier historia distinta o generación parcial. Revisar y versionar SQL y meta antes de `pnpm db:check`, `pnpm db:migrate` y `pnpm db:status`, exclusivamente en la BD sintética local autorizada. Generación, aplicación y pruebas reales todavía pendientes.
