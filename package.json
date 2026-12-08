@@ -11,6 +11,14 @@
     "dev:frontend": "pnpm --filter @presupuestos/frontend dev",
     "dev:backend": "pnpm --filter @presupuestos/backend dev",
     "build": "pnpm -r --filter './apps/*' build",
-    "check": "pnpm -r --filter './apps/*' check"
+    "check": "pnpm -r --filter './apps/*' check",
+    "db:generate:initial": "pnpm --filter @presupuestos/backend db:generate:initial",
+    "db:generate": "pnpm --filter @presupuestos/backend db:generate",
+    "db:check": "pnpm --filter @presupuestos/backend db:check",
+    "db:migrate": "pnpm --filter @presupuestos/backend db:migrate",
+    "db:status": "pnpm --filter @presupuestos/backend db:status",
+    "db:seed": "pnpm --filter @presupuestos/backend db:seed",
+    "db:seed:dev": "pnpm --filter @presupuestos/backend db:seed:dev",
+    "db:test": "pnpm --filter @presupuestos/backend db:test"
   }
 }

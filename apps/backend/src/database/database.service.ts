@@ -38,6 +38,23 @@ export class DatabaseService implements OnModuleDestroy {
     this.db = drizzle(this.pool);
   }
 
+  // Internal only: actorId must come from validated authentication (Fase 04).
+  // Never expose this function or SQL callbacks as a controller endpoint.
+  async withTenant<T>(
+    actorId: string,
+    tenantId: string,
+    work: (tx: Parameters<Parameters<typeof this.db.transaction>[0]>[0]) => Promise<T>,
+  ): Promise<T> {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuid.test(actorId) || !uuid.test(tenantId)) throw new Error('Contexto inválido.');
+    return this.db.transaction(async tx => {
+      await tx.execute(sql`select set_config('app.actor_id', ${actorId.toLowerCase()}, true), set_config('app.tenant_id', ${tenantId.toLowerCase()}, true)`);
+      const result = await tx.execute(sql`select tenancy.context_membership() as membership`);
+      if (!result.rows[0]?.membership) throw new Error('Contexto no autorizado.');
+      return work(tx);
+    });
+  }
+
   async ping(): Promise<void> {
     await this.db.execute(sql`select 1`);
   }

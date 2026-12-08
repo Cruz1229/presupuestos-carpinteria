@@ -2,3 +2,6 @@
 *.ts text eol=lf
 *.tsx text eol=lf
 *.sql text eol=lf
+
+# Migration hashes must not change with Windows checkout.
+*.sql text eol=lf
