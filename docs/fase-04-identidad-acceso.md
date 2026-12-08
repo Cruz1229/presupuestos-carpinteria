@@ -20,3 +20,7 @@ No utilizar estas funciones como única autorización. El consumidor futuro debe
 6. Pruebas de integración y PC02/10, concurrencia, revocación, aislamiento real y negativos C16/C17. No afirmar fase 04 completa hasta disponer de resultados.
 
 No se agregan dependencias ni cambios destructivos. Parámetros de sesión se reciben por política de servidor, sin valores definitivos fijados. Los módulos de fase 02/03 permanecen intactos. No se verifica el entorno Windows desde este chat.
+
+## Evidencia de prueba aislada
+
+2026-12-08: copias de los dos módulos y test con SHA Git idénticos a los blobs de la rama (f9686f8b472a16342ba1cb4a72f974380d7aebc6, 99ec547617610166372379893ff2ba11a4df6495, 34f2c5e8eb05353fc64fbbd0bc1b0e7812f3bd43). Compilación estricta aislada TypeScript 5.8.3, target ES2022 y CommonJS; Node 22.16.0, node --test: 6 pruebas aprobadas, 0 fallidas. No es el build completo NestJS ni PC02/10 ni prueba de Windows/PostgreSQL. No se acredita aceptación de fase.
