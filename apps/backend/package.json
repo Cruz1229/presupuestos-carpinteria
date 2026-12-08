@@ -6,7 +6,15 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "db:generate:initial": "node scripts/migrations.mjs generate",
+    "db:generate": "node scripts/migrations.mjs next",
+    "db:check": "drizzle-kit check",
+    "db:migrate": "node scripts/migrations.mjs migrate",
+    "db:status": "node scripts/migrations.mjs status",
+    "db:seed": "node scripts/data.mjs seed",
+    "db:seed:dev": "node scripts/data.mjs seed-dev",
+    "db:test": "node scripts/data.mjs test"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.10",
@@ -22,6 +30,7 @@
     "@nestjs/cli": "^11.0.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "drizzle-kit": "0.31.8"
   }
 }
