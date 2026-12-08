@@ -1,0 +1,16 @@
+{
+  "name": "presupuestos-carpinteria",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0",
+    "pnpm": ">=10 <12"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter './apps/*' dev",
+    "dev:frontend": "pnpm --filter @presupuestos/frontend dev",
+    "dev:backend": "pnpm --filter @presupuestos/backend dev",
+    "build": "pnpm -r --filter './apps/*' build",
+    "check": "pnpm -r --filter './apps/*' check"
+  }
+}
