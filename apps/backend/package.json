@@ -15,7 +15,8 @@
     "db:seed": "node scripts/data.mjs seed",
     "db:seed:dev": "node scripts/data.mjs seed-dev",
     "db:test": "node scripts/data.mjs test",
-    "test": "pnpm build && node --test test/unit.cjs test/http.integration.cjs"
+    "test": "pnpm build && node --test test/unit.cjs test/http.integration.cjs test/identity.unit.cjs",
+    "test:identity": "pnpm build && node --test test/identity.unit.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.10",
