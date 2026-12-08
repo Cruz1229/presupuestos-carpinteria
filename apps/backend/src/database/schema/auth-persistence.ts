@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { uuid, text, bigint, integer, check, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { uuid, text, bigint, integer, check, index, uniqueIndex, unique, foreignKey } from 'drizzle-orm/pg-core';
 import { iam, instant, lifecycle } from './common';
 import { users } from './identity';
 
@@ -48,12 +48,13 @@ export const totpFactors = iam.table('totp_factor', {
   uniqueIndex('totp_factor_one_active').on(t.userId).where(sql`state = 'active'`),
   uniqueIndex('totp_factor_one_pending').on(t.userId).where(sql`state = 'pending'`),
   uniqueIndex('totp_nonce_unique').on(t.keyVersion,t.nonce),
+  unique('totp_factor_user_id_key').on(t.userId,t.id),
 ]);
 
 export const recoveryCodes = iam.table('recovery_code', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull().references(() => users.id),
-  factorId: uuid('factor_id').notNull().references(() => totpFactors.id),
+  factorId: uuid('factor_id').notNull(),
   digest: text('digest').notNull().unique(),
   consumedAt: instant('consumed_at'),
   revokedAt: instant('revoked_at'),
@@ -62,4 +63,5 @@ export const recoveryCodes = iam.table('recovery_code', {
   check('recovery_code_digest',sql`digest ~ '^[0-9a-f]{64}$'`),
   check('recovery_code_times',sql`(consumed_at is null or consumed_at >= created_at) and (revoked_at is null or revoked_at >= created_at) and (consumed_at is null or revoked_at is null)`),
   index('recovery_code_user_factor').on(t.userId,t.factorId),
+  foreignKey({ columns: [t.userId,t.factorId], foreignColumns: [totpFactors.userId,totpFactors.id] }),
 ]);
