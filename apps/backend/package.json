@@ -14,7 +14,8 @@
     "db:status": "node scripts/migrations.mjs status",
     "db:seed": "node scripts/data.mjs seed",
     "db:seed:dev": "node scripts/data.mjs seed-dev",
-    "db:test": "node scripts/data.mjs test"
+    "db:test": "node scripts/data.mjs test",
+    "test": "pnpm build && node --test test/unit.cjs test/http.integration.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.10",

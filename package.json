@@ -19,6 +19,7 @@
     "db:status": "pnpm --filter @presupuestos/backend db:status",
     "db:seed": "pnpm --filter @presupuestos/backend db:seed",
     "db:seed:dev": "pnpm --filter @presupuestos/backend db:seed:dev",
-    "db:test": "pnpm --filter @presupuestos/backend db:test"
+    "db:test": "pnpm --filter @presupuestos/backend db:test",
+    "test:backend": "pnpm --filter @presupuestos/backend test"
   }
 }

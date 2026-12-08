@@ -1,9 +1,8 @@
 import { Module } from '@nestjs/common';
-import { DatabaseService } from './database/database.service';
-import { HealthController } from './health/health.controller';
+import { ConfigurationModule } from './config/configuration.module';
+import { DatabaseModule } from './database/database.module';
+import { HealthModule } from './health/health.module';
+import { AuditModule } from './audit/audit.module';
 
-@Module({
-  controllers: [HealthController],
-  providers: [DatabaseService],
-})
+@Module({ imports: [ConfigurationModule, DatabaseModule, HealthModule, AuditModule] })
 export class AppModule {}
