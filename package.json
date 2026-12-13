@@ -26,6 +26,7 @@
     "test:crypto": "pnpm --filter @presupuestos/backend test:crypto",
     "db:generate:session": "pnpm --filter @presupuestos/backend db:generate:session",
     "db:test:mfa": "pnpm --filter @presupuestos/backend db:test:mfa",
-    "db:test:mfa:concurrency": "pnpm --filter @presupuestos/backend db:test:mfa:concurrency"
+    "db:test:mfa:concurrency": "pnpm --filter @presupuestos/backend db:test:mfa:concurrency",
+    "test:session-http": "pnpm --filter @presupuestos/backend test:session-http"
   }
 }

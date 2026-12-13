@@ -15,14 +15,15 @@
     "db:seed": "node scripts/data.mjs seed",
     "db:seed:dev": "node scripts/data.mjs seed-dev",
     "db:test": "node scripts/data.mjs test",
-    "test": "pnpm build && node --test test/unit.cjs test/http.integration.cjs test/identity.unit.cjs test/auth-persistence.unit.cjs test/mfa-login-policy.unit.cjs test/mfa-completion.unit.cjs test/crypto-real.unit.cjs test/browser-auth.unit.cjs test/session-access-policy.unit.cjs",
+    "test": "pnpm build && node --test test/unit.cjs test/http.integration.cjs test/identity.unit.cjs test/auth-persistence.unit.cjs test/mfa-login-policy.unit.cjs test/mfa-completion.unit.cjs test/crypto-real.unit.cjs test/browser-auth.unit.cjs test/session-access-policy.unit.cjs test/session-http.integration.cjs",
     "test:identity": "pnpm build && node --test test/identity.unit.cjs test/auth-persistence.unit.cjs test/mfa-login-policy.unit.cjs test/mfa-completion.unit.cjs test/crypto-real.unit.cjs test/browser-auth.unit.cjs test/session-access-policy.unit.cjs",
     "db:generate:auth": "node scripts/migrations.mjs auth",
     "db:generate:mfa": "node scripts/migrations.mjs mfa",
     "test:crypto": "pnpm build && node --test test/crypto-real.unit.cjs",
     "db:generate:session": "node scripts/migrations.mjs session",
     "db:test:mfa": "node scripts/test-mfa-sql.mjs",
-    "db:test:mfa:concurrency": "node scripts/test-mfa-concurrency.mjs"
+    "db:test:mfa:concurrency": "node scripts/test-mfa-concurrency.mjs",
+    "test:session-http": "pnpm build && node --test test/session-http.integration.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.10",
