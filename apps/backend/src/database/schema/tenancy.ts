@@ -9,7 +9,7 @@ export const tenants = tenancy.table('tenant', {
   state: text('state').notNull().default('provisioning'),
   // Composite deferred FK added by the reviewed security migration (circular provisioning).
   ownerMembershipId: uuid('owner_membership_id'),
-  policyVersion: bigint('policy_version', { mode: 'bigint' }).notNull().default(1n),
+  policyVersion: bigint('policy_version', { mode: 'bigint' }).notNull().default(sql`1`),
   ...lifecycle(),
 }, t => [
   check('tenant_state_valid', sql`state in ('provisioning','active','suspended','closing','closed')`),
