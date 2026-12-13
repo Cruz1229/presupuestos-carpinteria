@@ -1,0 +1,9 @@
+# Fase 04.3 — Autenticación y MFA (incremento parcial)
+ 
+Base: db52e6077cfa6085b98639f515d4a87175ba0065 (04.2). C16 ID16-09/10/14/15. No es cierre de identidad ni autorización A1.
+
+Se incorpora política pura para decidir si corresponde denegar, exigir primer enrolamiento autorizado, exigir MFA o considerar elegible el login ordinario. La autoridad debe resolver todas las membresías activas, historial de factores (un factor revocado no equivale a ausencia), política de riesgo y clase de sesión desde BD. La elegibilidad nunca emite sesión ni permite acceso. La validación de desafío comprueba cuenta, factor, versión, clase, propósito, caducidad, consumo, revocación e intentos. Los parámetros se suministran desde política del servidor; los valores de los tests no se ratifican como configuración. No hay verificador TOTP, autenticación real ni consumo atómico.
+
+Pendiente: completar persistencia de metadatos del desafío (clase, factor, intentos), verificar bibliotecas Argon2id/TOTP y fijar dependencias, migraciones y lockfile; construir servicio NestJS, límites acumulados, gestión de cupo, correo local, CSRF y cookies; verificar prueba de posesión y consumir desafío e intervalo dentro de la transacción, emitir sesión únicamente tras revalidación de estado/política y cupo; recuperación y revocación, auditoría, pruebas concurrentes PostgreSQL y Windows. No ampliar permisos del runtime ni usar migrador para autenticación. El código no está registrado como proveedor ni endpoint.
+
+Prueba aislada 2026-12-12: TypeScript 5.8.3 strict ES2022/CommonJS, Node 22.16.0, cuatro pruebas unitarias pasadas y ninguna fallida en copia local (blobs esperados 1821bf2a452b5684e515381dc8031d41f8af5bcc y 68d0e269c9436144927d3ef90cf49704ec7578cd). No es build NestJS completo ni PC02/10. Reejecutar en Windows: pnpm --filter @presupuestos/backend test:identity. Revisión humana de alto riesgo pendiente.
