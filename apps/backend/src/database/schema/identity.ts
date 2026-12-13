@@ -8,7 +8,7 @@ export const users = iam.table('user', {
   email: text('email').notNull(),
   emailVerifiedAt: instant('email_verified_at'),
   state: text('state').notNull().default('pending'),
-  securityVersion: bigint('security_version', { mode: 'bigint' }).notNull().default(1n),
+  securityVersion: bigint('security_version', { mode: 'bigint' }).notNull().default(sql`1`),
   ...lifecycle(),
 }, t => [
   uniqueIndex('user_email_key').on(t.email),
