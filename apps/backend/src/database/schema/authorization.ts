@@ -45,7 +45,7 @@ export const permissionRules = tenancy.table('permission_rule', {
 }, t => [
   primaryKey({ columns: [t.tenantId,t.id] }),
   foreignKey({ columns: [t.tenantId,t.roleId], foreignColumns: [roles.tenantId,roles.id] }),
-  foreignKey({ columns: [t.tenantId,t.membershipId], foreignColumns: [memberships.tenantId,memberships.id] }),
+  foreignKey({ name: 'permission_rule_membership_fk', columns: [t.tenantId,t.membershipId], foreignColumns: [memberships.tenantId,memberships.id] }),
   index('permission_rule_role').on(t.tenantId,t.roleId),
   index('permission_rule_member').on(t.tenantId,t.membershipId),
   index('permission_rule_action').on(t.actionCode),
@@ -65,8 +65,8 @@ export const membershipRoles = tenancy.table('membership_role', {
   ...lifecycle(),
 }, t => [
   primaryKey({ columns: [t.tenantId,t.membershipId,t.roleId] }),
-  foreignKey({ columns: [t.tenantId,t.membershipId], foreignColumns: [memberships.tenantId,memberships.id] }),
   foreignKey({ columns: [t.tenantId,t.roleId], foreignColumns: [roles.tenantId,roles.id] }),
+  foreignKey({ name: 'membership_role_membership_fk', columns: [t.tenantId,t.membershipId], foreignColumns: [memberships.tenantId,memberships.id] }),
   index('membership_role_by_role').on(t.tenantId,t.roleId),
   check('membership_role_dates', sql`ends_at is null or ends_at > starts_at`),
 ]);
@@ -78,7 +78,7 @@ export const invitationRoles = tenancy.table('invitation_role', {
   ...lifecycle(),
 }, t => [
   primaryKey({ columns: [t.tenantId,t.invitationId,t.roleId] }),
-  foreignKey({ columns: [t.tenantId,t.invitationId], foreignColumns: [invitations.tenantId,invitations.id] }),
   foreignKey({ columns: [t.tenantId,t.roleId], foreignColumns: [roles.tenantId,roles.id] }),
+  foreignKey({ name: 'invitation_role_invitation_fk', columns: [t.tenantId,t.invitationId], foreignColumns: [invitations.tenantId,invitations.id] }),
   index('invitation_role_by_role').on(t.tenantId,t.roleId),
 ]);
