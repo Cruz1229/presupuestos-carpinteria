@@ -9,6 +9,7 @@ const dir = resolve('../../database/migrations');
 const journal = resolve(dir, 'meta/_journal.json');
 const security = resolve('../../database/bootstrap/identity-security.sql');
 const authSecurity = resolve('../../database/bootstrap/auth-security.sql');
+const mfaSecurity = resolve('../../database/bootstrap/mfa-login-security.sql');
 const kit = (...args) => {
   // Invoke the JS entry directly rather than shell interpolation on Windows.
   const r = spawnSync(process.execPath, ['node_modules/drizzle-kit/bin.cjs', ...args], { stdio: 'inherit' });
@@ -22,9 +23,15 @@ function requireAuthPair(j) {
     throw new Error('Incomplete authentication migration; review before applying');
   }
 }
+function requireMfaPair(j) {
+  if (j.entries.length >= 5 && (j.entries[4]?.tag !== '0004_mfa_login_context' || j.entries[5]?.tag !== '0005_mfa_login_security')) {
+    throw new Error('Incomplete MFA migration; review before applying');
+  }
+}
 async function verifyHistory(client) {
   const j = await readJournal();
   requireAuthPair(j);
+  requireMfaPair(j);
   if (j.entries.length < 2 || j.entries[1].tag !== '0001_identity_security') throw new Error('Initial security migration missing');
   const found = await client.query("select to_regclass('drizzle.__drizzle_migrations') as name");
   const applied = found.rows[0].name ? (await client.query('select hash, created_at from drizzle.__drizzle_migrations order by created_at')).rows : [];
@@ -64,20 +71,35 @@ async function main() {
   } else if (action === 'auth') {
     const j = await readJournal();
     if (j.entries.length !== 2 || j.entries[0]?.tag !== '0000_identity_base' || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Expected original baseline; do not regenerate existing migrations');
-    kit('generate','--name=auth_persistence');
+    kit('generate','--config=drizzle.auth.config.ts','--name=auth_persistence');
     const third = await readJournal();
     if (third.entries.length !== 3 || third.entries[2].tag !== '0002_auth_persistence') throw new Error('Unexpected authentication schema migration');
-    kit('generate','--custom','--name=auth_security');
+    kit('generate','--config=drizzle.auth.config.ts','--custom','--name=auth_security');
     const fourth = await readJournal();
     requireAuthPair(fourth);
     if (fourth.entries.length !== 4) throw new Error('Unexpected authentication migration count');
     await writeFile(resolve(dir,'0003_auth_security.sql'),await readFile(authSecurity));
     kit('check');
     console.log('Review and commit generated SQL and metadata before applying. No database was changed.');
+  } else if (action === 'mfa') {
+    const j = await readJournal();
+    requireAuthPair(j);
+    if (j.entries.length !== 4 || j.entries[0]?.tag !== '0000_identity_base' || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Expected reviewed Phase 04.2 history');
+    kit('generate','--name=mfa_login_context');
+    const fifth = await readJournal();
+    if (fifth.entries.length !== 5 || fifth.entries[4].tag !== '0004_mfa_login_context') throw new Error('Unexpected MFA context migration');
+    kit('generate','--custom','--name=mfa_login_security');
+    const sixth = await readJournal();
+    requireMfaPair(sixth);
+    if (sixth.entries.length !== 6) throw new Error('Unexpected MFA migration count');
+    await writeFile(resolve(dir,'0005_mfa_login_security.sql'),await readFile(mfaSecurity));
+    kit('check');
+    console.log('Review and commit generated SQL and metadata before applying. No database was changed.');
   } else if (action === 'next') {
     const j = await readJournal();
     requireAuthPair(j);
-    if (j.entries.length < 4 || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Authentication baseline incomplete; run db:generate:auth first');
+    requireMfaPair(j);
+    if (j.entries.length < 6 || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Authentication/MFA baseline incomplete; review db:generate:auth and db:generate:mfa first');
     kit('generate');
   } else if (action === 'status' || action === 'migrate') {
     const client = await connect();

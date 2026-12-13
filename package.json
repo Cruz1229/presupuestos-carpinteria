@@ -21,6 +21,8 @@
     "db:seed:dev": "pnpm --filter @presupuestos/backend db:seed:dev",
     "db:test": "pnpm --filter @presupuestos/backend db:test",
     "test:backend": "pnpm --filter @presupuestos/backend test",
-    "db:generate:auth": "pnpm --filter @presupuestos/backend db:generate:auth"
+    "db:generate:auth": "pnpm --filter @presupuestos/backend db:generate:auth",
+    "db:generate:mfa": "pnpm --filter @presupuestos/backend db:generate:mfa",
+    "test:crypto": "pnpm --filter @presupuestos/backend test:crypto"
   }
 }

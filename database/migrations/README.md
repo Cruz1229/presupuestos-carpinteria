@@ -10,3 +10,7 @@ Los comandos status/migrate verifican orden y SHA-256 de las migraciones aplicad
 ## Incremento 04.2 (candidato)
 
 La línea base original se genera con drizzle.baseline.config.ts. Después, con los dos primeros registros del journal intactos, ejecutar `pnpm db:generate:auth` para producir 0002_auth_persistence y 0003_auth_security. Si la línea base ya existe, omitir db:generate:initial. No editar snapshots ni regenerar migraciones aplicadas; detener ante cualquier historia distinta o generación parcial. Revisar y versionar SQL y meta antes de `pnpm db:check`, `pnpm db:migrate` y `pnpm db:status`, exclusivamente en la BD sintética local autorizada. Generación, aplicación y pruebas reales todavía pendientes.
+
+## Incremento 04.3c (candidato)
+
+Tras revisar y versionar la pareja 0002/0003, ejecutar `pnpm db:generate:mfa` para generar 0004_mfa_login_context y 0005_mfa_login_security. No regenerar 04.2: `drizzle.auth.config.ts` conserva su entrada previa. Revisar SQL, journal, snapshots y permisos antes de aplicar. No hay generación ni aplicación acreditadas. No usar `db:generate` genérico para saltarse la pareja de seguridad.
