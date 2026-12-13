@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { pgSchema, timestamp, bigint, numeric } from 'drizzle-orm/pg-core';
 
 export const iam = pgSchema('iam');
@@ -7,7 +8,7 @@ export const instant = (name: string) => timestamp(name, { withTimezone: true, m
 export const lifecycle = () => ({
   createdAt: instant('created_at').notNull().defaultNow(),
   updatedAt: instant('updated_at').notNull().defaultNow(),
-  rowVersion: bigint('row_version', { mode: 'bigint' }).notNull().default(1n),
+  rowVersion: bigint('row_version', { mode: 'bigint' }).notNull().default(sql`1`),
 });
 // Exact decimal strings; no JS Number or implicit typmod rounding.
 // Each future magnitude must add finite/range/scale CHECK constraints (C20/C23).
