@@ -21,7 +21,8 @@
     "db:generate:mfa": "node scripts/migrations.mjs mfa",
     "test:crypto": "pnpm build && node --test test/crypto-real.unit.cjs",
     "db:generate:session": "node scripts/migrations.mjs session",
-    "db:test:mfa": "node scripts/test-mfa-sql.mjs"
+    "db:test:mfa": "node scripts/test-mfa-sql.mjs",
+    "db:test:mfa:concurrency": "node scripts/test-mfa-concurrency.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.10",
