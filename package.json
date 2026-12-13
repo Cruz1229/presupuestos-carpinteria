@@ -24,6 +24,7 @@
     "db:generate:auth": "pnpm --filter @presupuestos/backend db:generate:auth",
     "db:generate:mfa": "pnpm --filter @presupuestos/backend db:generate:mfa",
     "test:crypto": "pnpm --filter @presupuestos/backend test:crypto",
-    "db:generate:session": "pnpm --filter @presupuestos/backend db:generate:session"
+    "db:generate:session": "pnpm --filter @presupuestos/backend db:generate:session",
+    "db:test:mfa": "pnpm --filter @presupuestos/backend db:test:mfa"
   }
 }
