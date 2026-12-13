@@ -14,3 +14,7 @@ La línea base original se genera con drizzle.baseline.config.ts. Después, con 
 ## Incremento 04.3c (candidato)
 
 Tras revisar y versionar la pareja 0002/0003, ejecutar `pnpm db:generate:mfa` para generar 0004_mfa_login_context y 0005_mfa_login_security. No regenerar 04.2: `drizzle.auth.config.ts` conserva su entrada previa. Revisar SQL, journal, snapshots y permisos antes de aplicar. No hay generación ni aplicación acreditadas. No usar `db:generate` genérico para saltarse la pareja de seguridad.
+
+## Incremento 04.3d (candidato)
+
+Después de revisar y versionar 0004/0005, `pnpm db:generate:session` prepara 0006_mfa_session_transactions, migración personalizada con tabla de auditoría global y funciones internas. No ejecutar el SQL directamente ni habilitar acceso runtime. Revisar SQL y journal antes de aplicar. Pendiente de prueba real.

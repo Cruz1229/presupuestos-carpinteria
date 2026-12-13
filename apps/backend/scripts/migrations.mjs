@@ -10,6 +10,7 @@ const journal = resolve(dir, 'meta/_journal.json');
 const security = resolve('../../database/bootstrap/identity-security.sql');
 const authSecurity = resolve('../../database/bootstrap/auth-security.sql');
 const mfaSecurity = resolve('../../database/bootstrap/mfa-login-security.sql');
+const sessionSecurity = resolve('../../database/bootstrap/mfa-session-transactions.sql');
 const kit = (...args) => {
   // Invoke the JS entry directly rather than shell interpolation on Windows.
   const r = spawnSync(process.execPath, ['node_modules/drizzle-kit/bin.cjs', ...args], { stdio: 'inherit' });
@@ -28,10 +29,14 @@ function requireMfaPair(j) {
     throw new Error('Incomplete MFA migration; review before applying');
   }
 }
+function requireSessionMigration(j) {
+  if (j.entries.length>=7 && j.entries[6]?.tag !== '0006_mfa_session_transactions') throw new Error('Unexpected MFA session migration');
+}
 async function verifyHistory(client) {
   const j = await readJournal();
   requireAuthPair(j);
   requireMfaPair(j);
+  requireSessionMigration(j);
   if (j.entries.length < 2 || j.entries[1].tag !== '0001_identity_security') throw new Error('Initial security migration missing');
   const found = await client.query("select to_regclass('drizzle.__drizzle_migrations') as name");
   const applied = found.rows[0].name ? (await client.query('select hash, created_at from drizzle.__drizzle_migrations order by created_at')).rows : [];
@@ -95,11 +100,24 @@ async function main() {
     await writeFile(resolve(dir,'0005_mfa_login_security.sql'),await readFile(mfaSecurity));
     kit('check');
     console.log('Review and commit generated SQL and metadata before applying. No database was changed.');
+  } else if (action === 'session') {
+    const j=await readJournal();
+    requireAuthPair(j);
+    requireMfaPair(j);
+    if (j.entries.length!==6 || j.entries[0]?.tag!=='0000_identity_base' || j.entries[1]?.tag!=='0001_identity_security') throw new Error('Expected reviewed Phase 04.3c history');
+    kit('generate','--custom','--name=mfa_session_transactions');
+    const seventh=await readJournal();
+    requireSessionMigration(seventh);
+    if(seventh.entries.length!==7) throw new Error('Unexpected session migration count');
+    await writeFile(resolve(dir,'0006_mfa_session_transactions.sql'),await readFile(sessionSecurity));
+    kit('check');
+    console.log('Review and commit generated SQL and metadata before applying. No database was changed.');
   } else if (action === 'next') {
     const j = await readJournal();
     requireAuthPair(j);
     requireMfaPair(j);
-    if (j.entries.length < 6 || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Authentication/MFA baseline incomplete; review db:generate:auth and db:generate:mfa first');
+    requireSessionMigration(j);
+    if (j.entries.length < 7 || j.entries[1]?.tag !== '0001_identity_security') throw new Error('Authentication/MFA baseline incomplete; review db:generate:auth, db:generate:mfa and db:generate:session first');
     kit('generate');
   } else if (action === 'status' || action === 'migrate') {
     const client = await connect();
