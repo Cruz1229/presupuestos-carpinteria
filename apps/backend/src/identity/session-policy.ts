@@ -1,8 +1,8 @@
 // C16 §§ ID16-07/08/14/17. Funciones puras; no crean sesiones ni autentican.
 import { createHash, randomBytes } from 'node:crypto';
 
-export type TokenPurpose = 'session' | 'admin-session' | 'email-verification' | 'password-reset' | 'invitation';
-const purposes: readonly TokenPurpose[] = ['session','admin-session','email-verification','password-reset','invitation'];
+export type TokenPurpose = 'session' | 'admin-session' | 'email-verification' | 'password-reset' | 'invitation' | 'mfa-login';
+const purposes: readonly TokenPurpose[] = ['session','admin-session','email-verification','password-reset','invitation','mfa-login'];
 export function tokenDigest(purpose: TokenPurpose, secret: string): string {
   if (!purposes.includes(purpose) || typeof secret !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(secret) ||
       Buffer.from(secret, 'base64url').toString('base64url') !== secret)
